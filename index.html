@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Action Salamander — Studio Journal</title>
+    <link rel="icon" type="image/png" href="images/icon/favicon_AC1.png">
+    
+    <!-- Standard SEO Meta Tags -->
+    <meta name="description" content="Personal space and digital art portfolio of Action Salamander. Explore 2D animation practices, sketches, and studio journals.">
+    <meta name="keywords" content="Action Salamander, art portfolio, 2D animation, sketch, animation loop, indie web, studio journal">
+    <meta name="author" content="Action Salamander">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph Protocol (Controls how Tumblr/Discord show your link) -->
+    <meta property="og:title" content="Action Salamander — Studio Journal">
+    <meta property="og:description" content="Explore the personal space, sketches, and 2D animation practices of Action Salamander.">
+    <!-- <meta property="og:image" content="images/home-0001.jpg"> -->
+    <meta property="og:type" content="website">
+
+    <!-- X / Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Action Salamander — Studio Journal">
+    <meta name="twitter:description" content="Explore the personal space, sketches, and 2D animation practices of Action Salamander.">
+    <!-- <meta name="twitter:image" content="images/home-0001.jpg"> -->
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="container">
+        
+        <!-- HEADER NAVIGATION LAYER -->
+        <header>
+            <h1 onclick="switchTab('home')">ACTION SALAMANDER</h1>
+            <nav>
+                <ul>
+                    <li><button onclick="switchTab('home')" id="btn-home" class="active">[ Home ]</button></li>
+                    <li><button onclick="filterFeed('all')" id="btn-all">[ Posts ]</button></li>
+                    <li><button onclick="filterFeed('art')" id="btn-art">[ Gallery ]</button></li>
+                    <li><button onclick="filterFeed('rkgk')" id="btn-rkgk">[ Sketch ]</button></li>
+                    <li><button onclick="filterFeed('video')" id="btn-video">[ Animation ]</button></li>
+                    <li><button onclick="filterFeed('thoughts')" id="btn-thoughts">[ Diary ]</button></li>
+                    <li><button onclick="switchTab('about')" id="btn-about">[ About ]</button></li>
+                    <li><button onclick="toggleDarkMode()" id="btn-dark-mode">[ ◑ ]</button></li>
+
+                </ul>
+            </nav>
+        </header>
+
+        <!-- MAIN LAYOUT MATRIX -->
+        <main>
+            <!-- 01. SPECIAL HOME PAGE PANEL -->
+            <div id="home-page" class="tab-content active">
+                <div id="home-layout">
+                   <!-- <img id="home-mascot" src="images/home-0001.jpg" alt="Action Salamander Mascot Greeting File"> -->
+                    
+                    <div id="terminal-dashboard">
+                        <h2>[ STATUS CORE INTERFACE ]</h2>
+                        <div class="status-line"><span>WATCHING:</span> Kamen Rider Zeztz <span class="counter">[01/51]</span></div>
+                        <div class="status-line"><span>WORKING :</span> Animation Portfolio Drafts</div>
+                        <div class="status-line"><span>PLAYING :</span> N/A </div>
+                        <div class="status-line"><span>READING :</span> N/A </div>                     
+                    </div>
+                </div>
+            </div>
+
+            <!-- 02. DYNAMIC CONTENT POST FEED PANEL (WITH DOUBLE-COLUMN GRID) -->
+            <div id="posts-page-wrapper" class="tab-content">
+                <div id="studio-grid">
+                    
+                    <!-- LEFT COLUMN: CONTENT STREAM -->
+                    <div id="posts-column">
+                        <!-- JavaScript drops filtered art posts here dynamically -->
+                    </div>
+
+                    <!-- RIGHT COLUMN: THE TIMELINE ARCHIVE TREE -->
+                    <aside id="archive-sidebar">
+                        <details id="mobile-archive-wrapper">
+                             <summary id="archive-toggle-btn">[ Open Archive Index ]</summary>
+                                <div class="archive-tree-content">
+                                    <h3>[ ARCHIVE_INDEX ]</h3>
+                                    <div id="archive-tree">
+                                         <!-- JavaScript generates Year -> Month directory trees here dynamically -->
+                                    </div>
+                                </div>
+                        </details>
+                    </aside>
+
+                </div> <!-- FIXED: Closed #studio-grid -->
+            </div> <!-- FIXED: Closed #posts-page-wrapper -->
+
+
+            <!-- 03. ABOUT PAGE PANEL -->
+            <div id="about-page" class="tab-content">
+                <h2>[ STATUS: SYSTEM ACTIVE ]</h2>
+                <p>Hey, I'm Action Salamander!</p>
+                <p>I'm a self-taught aspiring artist and animator. I love 2D animation, JRPGs, and Tokusatsu. Someday, I want to create a lot of things.</p>
+                <p>Welcome to my personal space.</p>
+
+                <!-- COMBINED DIRECTORY LINKS -->
+                <div id="social-directory">
+                    <h3>[ CONNECT_NET ]</h3>
+                    <div class="social-row"><span>X / TWITTER :</span> N/A</div>
+                    <div class="social-row"><span>TUMBLR     :</span> <a href="https://www.tumblr.com/actionsalamander" target="_blank" rel="noopener noreferrer">tumblr.com/actionsalamander</a></div>
+                    
+                    <div class="social-row"><span>EMAIL      :</span> orange_swirl.fifty.six.k@protonmail.com</div>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+    <!-- MAIN INTERACTIVE SCRIPT CONNECT -->
+    <script src="script.js"></script>
+</body>
+</html>

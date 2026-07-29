@@ -1,0 +1,473 @@
+/* ==========================================================================
+   00. CORE THEME SYSTEM VARIABLE MATRIX
+   ========================================================================== */
+:root {
+    /* Default Light Mode Colors */
+    --bg-color: #FAF6ED;
+    --text-color: #22242A;
+    --border-color: #111111;
+    --diary-lines-color: #E5E5E5;
+    --diary-ink-color: #245E94;
+    --diary-page-color: #FFFFFF;
+    --diary-border-color: #EAEAEA;
+}
+
+html.dark-theme {
+    /* Custom Dark Mode Colors */
+    --bg-color: #4C4C35;     
+    --text-color: #FAF6ED;   
+    --border-color: #F5F5F5; 
+    --diary-lines-color: #E5E5E5;
+    --diary-ink-color: #E9BF68;
+    --diary-page-color: #F5EEDC;
+    --diary-border-color: #EAEAEA;
+}
+
+/* ==========================================================================
+   01. GLOBAL THEME SETTINGS & RESET
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color); /* Paper-White Minimalist */
+    color: var(--text-color);            /* Crisp Terminal Black Text */
+    font-family: 'MS Gothic', 'Fixedsys', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 60px 40px;
+}
+
+#container {
+    max-width: 1200px; 
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+}
+
+/* Base Link Aesthetics */
+a {
+    color: #111111;
+    text-decoration: none;
+    border-bottom: 2px dashed #111111;
+    padding-bottom: 1px;
+}
+
+a:hover {
+    background-color: #111111;
+    color: #F9F9F9;
+    border-bottom-style: solid;
+}
+
+/* Tab Content Visibility Management */
+.tab-content {
+    display: none; 
+    width: 100%;
+}
+
+.tab-content.active {
+    display: block; 
+}
+
+#posts-page-wrapper.tab-content.active {
+    display: block; 
+}
+
+/* ==========================================================================
+   02. HEADER NAVIGATION ROW
+   ========================================================================== */
+header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+h1 {
+    font-size: 24px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+nav button {
+    background: transparent;
+    border: none;
+    color: var(--border-color);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 2px 4px;
+}
+
+nav button:hover, nav button.active {
+    background-color: #111111;
+    color: #F9F9F9;
+}
+
+/* ==========================================================================
+   03. HOME PAGE PANEL MODULE
+   ========================================================================== */
+#home-layout {
+    max-width: 580px;
+    margin: 0 auto;
+}
+
+#home-mascot {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 25px;
+}
+
+#terminal-dashboard {
+    border: 1px dashed var(--border-color);
+    padding: 20px;
+    background-color: var(--bg-color);
+}
+
+#terminal-dashboard h2 {
+    font-size: 14px;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+.status-line {
+    font-size: 13px;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+}
+
+.status-line span {
+    font-weight: bold;
+    display: inline-block;
+    width: 90px; 
+}
+
+.counter {
+    opacity: 0.6;
+    margin-left: 10px;
+}
+
+/* ==========================================================================
+   04. CENTRAL POST FEED & MULTI-COLUMN GRID LAYOUT
+   ========================================================================== */
+#studio-grid {
+    display: grid;
+    grid-template-columns: 1fr 240px; 
+    gap: 60px;                         
+    align-items: start;
+    width: 100%;
+}
+
+/* Centralized Alignment for standard Single Column Views */
+#posts-column, #about-page {
+    max-width: 580px;      
+    width: 100%;
+    margin: 0 auto;        
+}
+
+/* 2-Column Responsive Art Showcase Grid (Gallery, Sketch, Animation) */
+#studio-grid.grid-view-active {
+    grid-template-columns: 1fr 240px;  
+    gap: 50px;
+}
+
+#studio-grid.grid-view-active #posts-column {
+    max-width: 100%;       
+    margin: 0;             
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 30px;                             
+}
+
+/* Individual Post Card Adjustments inside Art Grids */
+#studio-grid.grid-view-active article {
+    margin-bottom: 20px;
+}
+
+#studio-grid.grid-view-active .post-footer {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-top: 10px;
+}
+
+#studio-grid.grid-view-active .caption {
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+/* ==========================================================================
+   05. POST OBJECT HOUSING COMPONENTS
+   ========================================================================== */
+article {
+    margin-bottom: 60px;
+}
+
+.post-title-top {
+    font-weight: bold !important;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--diary-ink-color);
+    margin-bottom: 2px;
+}
+
+article img, article video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.caption {
+    font-size: 18px;
+}
+
+.caption p {
+    margin-bottom: 12px;
+}
+
+.caption p:last-child {
+    margin-bottom: 0;
+}
+
+.post-footer {
+    margin-top: 20px;
+    padding-bottom: 30px;
+    border-bottom: 1px dotted var(--border-color);
+}
+
+.tags {
+    display: block;
+    opacity: 0.6;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.tags span {
+    margin-right: 8px;
+}
+
+/* ==========================================================================
+   06. STICKY ARCHIVE INDEX SIDEBAR TREE
+   ========================================================================== */
+#archive-sidebar {
+    position: sticky;
+    top: 40px;
+    height: fit-content;
+    padding-left: 20px;
+    border-left: 1px dotted var(--border-color); 
+}
+
+#archive-sidebar h3 {
+    font-size: 13px;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+.archive-year-folder {
+    margin-bottom: 8px;
+    outline: none;
+}
+
+.archive-year-summary {
+    font-weight: bold;
+    font-size: 14px;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none; 
+    user-select: none;
+}
+
+.archive-year-summary::before {
+    content: "[+] ";
+    font-weight: normal;
+    opacity: 0.6;
+}
+
+.archive-year-folder[open] .archive-year-summary::before {
+    content: "[-] ";
+}
+
+.archive-months-list {
+    list-style: none;
+    padding-left: 15px;
+    margin-top: 6px;
+    margin-bottom: 10px;
+}
+
+.archive-months-list li {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.archive-months-list button {
+    background: transparent;
+    border: none;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.archive-months-list button::before {
+    content: "↳ ";
+    opacity: 0.5;
+}
+
+.archive-months-list button:hover, .archive-months-list button.active {
+    background-color: #111111;
+    color: #F9F9F9;
+}
+
+/* ==========================================================================
+   07. DYNAMIC DIARY NOTEBOOK SUB-THEME
+   ========================================================================== */
+#posts-column.diary-mode-active article {
+    background-color: var(--diary-page-color); 
+    border: 1px solid var(--diary-border-color); 
+    color: #245E94; 
+    padding: 30px;              
+    position: relative;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.02);
+    
+    background-image: linear-gradient(var(--diary-lines-color) 1px, transparent 1px);
+    background-size: 100% 24px;
+    background-position: 0 10px;
+}
+
+#posts-column.diary-mode-active .post-header-meta {
+    margin-bottom: 24px; 
+}
+
+#posts-column.diary-mode-active .caption p {
+    margin-bottom: 0;
+    line-height: 24px; 
+}
+
+/* ==========================================================================
+   08. ABOUT ME INTERFACE & SOCIAL CONNECT BLOCKS
+   ========================================================================== */
+#about-page h2 {
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+#about-page p {
+    margin-bottom: 15px;
+}
+
+#social-directory {
+    margin-top: 35px;
+    padding-top: 15px;
+    border-top: 1px dashed var(--border-color);
+}
+
+#social-directory h3 {
+    font-size: 13px;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+.social-row {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.social-row span {
+    font-weight: bold;
+    display: inline-block;
+    width: 110px; 
+}
+
+/* ==========================================================================
+   09. GLOBAL RESPONSIVE MEDIA BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 900px) {
+    body {
+        padding: 40px 20px;
+    }
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    /* Style the sidebar container block so it behaves like a normal top panel box */
+    #archive-sidebar {
+        order: -1;          /* Safely keeps it at the top above your artwork feed */
+        top: 0;             /* Wipes out the desktop 40px floating push constraint */
+        width: 100%;
+        position: relative; /* Clears any absolute floating positions causing overlaps */
+        clear: both;        /* Prevents side float bleeding */
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #111111;
+    }
+    /* Ensure the posts column drops neatly beneath the archive container box */
+    #posts-column {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+    }
+    /* Minimalist Accordion Button Styling */
+    #archive-toggle-btn {
+        display: block;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        color: #111111;
+        outline: none;
+        list-style: none; /* Strips default arrow icon for a cleaner look */
+        text-align: center;
+        padding: 10px;
+        border: 1px solid #111111;
+        background-color: var(--diary-page-color);
+    }    
+    /* Strips default summary arrows for Safari engines */
+    #archive-toggle-btn::-webkit-details-marker {
+        display: none;
+    }
+    /* Adds breathing room to the interior links when the accordion opens on mobile */
+    .archive-tree-content {
+        padding-top: 15px;
+    }
+    nav ul {
+        justify-content: flex-start;
+    }
+    #studio-grid, #studio-grid.grid-view-active {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Fixed: Changed layout engine selector from CSS Grid to vertical Flexbox alignment for mobile viewports */
+    #studio-grid.grid-view-active #posts-column {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+}
+
