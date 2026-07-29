@@ -56,11 +56,11 @@ function displayPosts(filterTag = "all", filterYear = null, filterMonth = null) 
         const article = document.createElement("article");
         const tagHTML = post.tags.map(t => `<span>#${t}</span>`).join(" ");
         
-        // UPGRADED MEDIA ROUTER: Check what files actually exist in the database entry
+        // Media Template Logic: Smart Router for Local Video, YouTube, Image, or Text-Only
         let mediaHTML = "";
         
         if (post.videoFile) {
-            // Path A: If it's a video animation
+            // Path A: Local Video Engine (Built-in Controls)
             mediaHTML = `
                 <div class="media-container">
                     <video controls loop muted playsinline poster="${post.image || ''}" class="portfolio-video">
@@ -69,15 +69,29 @@ function displayPosts(filterTag = "all", filterYear = null, filterMonth = null) 
                     </video>
                 </div>
             `;
+        } else if (post.youtubeId) {
+            // Path B: YouTube Cloud Embed Engine (Optimized 16:9 Player)
+            mediaHTML = `
+                <div class="media-container" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin-bottom: 12px;">
+                    <iframe 
+                        src="https://www.youtube-nocookie.com/embed/${post.youtubeId}?controls=1&loop=1&playlist=${post.youtubeId}&rel=0&modestbranding=1" 
+                        title="YouTube video player" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 4px;">
+                    </iframe>
+                </div>
+            `;
         } else if (post.image && post.image.trim() !== "") {
-            // Path B: If it's a static image or a looping GIF
+            // Path C: Standard Static Image Viewer
             mediaHTML = `
                 <div class="media-container">
                     <img src="${post.image}" alt="Content Artifact View">
                 </div>
             `;
         } else {
-            // Path C: It is a text-only thought or diary entry. Do not build a media container block at all!
+            // Path D: Text-only Thought or Diary Entry (No media box)
             mediaHTML = "";
         }
 
