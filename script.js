@@ -17,7 +17,7 @@ const artDatabase = [
         <em>cozy~</em>
 
         <div style="text-align: right; font-size: 13px; opacity: 0.5; margin-top: 15px;">
-            — 5:24 PM
+            — 5:44 PM
         </div>`,
         tags: ["thoughts"]
     },
