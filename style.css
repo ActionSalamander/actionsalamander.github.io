@@ -14,12 +14,12 @@
 
 html.dark-theme {
     /* Custom Dark Mode Colors */
-    --bg-color: #4C4C35;     
+    --bg-color: #26261C;     
     --text-color: #FAF6ED;   
     --border-color: #F5F5F5; 
-    --diary-lines-color: #E5E5E5;
-    --diary-ink-color: #E9BF68;
-    --diary-page-color: #F5EEDC;
+    --diary-lines-color: #CCCCA3;
+    --diary-ink-color: #D96188;
+    --diary-page-color: #E6DFCE;
     --diary-border-color: #EAEAEA;
 }
 
@@ -285,7 +285,7 @@ article img, article video {
 }
 
 .caption {
-    font-size: 18px;
+    font-size: 14px;
 }
 
 .caption p {
