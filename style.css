@@ -214,7 +214,55 @@ nav button:hover, nav button.active {
 }
 
 /* ==========================================================================
-   05. POST OBJECT HOUSING COMPONENTS
+   05. MINIMALIST ART COLLAGE ENGINE
+   ========================================================================== */
+/* If exactly 2 images: splits the row into two clean, equal boxes side-by-side */
+.collage-grid-matrix.collage-count-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* If exactly 3 images: places one large main drawing on top, and two small thumbnails side-by-side below */
+.collage-grid-matrix.collage-count-3 {
+    grid-template-columns: repeat(2, 1fr);
+}
+.collage-grid-matrix.collage-count-3 .collage-item:first-child {
+    grid-column: span 2;
+}
+
+/* If exactly 4 images: creates a beautiful, perfectly balanced 2x2 grid */
+.collage-grid-matrix.collage-count-4 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* Universal Fallback: If you post 5, 6, or more images, it automatically structures them into a clean 2-column grid! */
+.collage-grid-matrix {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+/* Forces the grid items to maintain proportional height ratios */
+.collage-grid-matrix .collage-item {
+    aspect-ratio: auto; /* Perfect balanced layout frame for keyframe sets or drafts */
+}
+
+/* ==========================================================================
+   06. IMAGE PANEL BORDER ENGINE
+   ========================================================================== */
+/* Applies a clean dotted border frame to standard single image posts */
+.media-container img {
+    border: 1px dotted color-mix(in srgb, var(--text-color) 30%, transparent);
+    box-sizing: border-box; 
+    padding: 2px;
+}
+
+/* Applies the exact same dotted border frame to your multi-image collage items */
+.collage-grid-matrix .collage-item {
+    border: 1px dotted color-mix(in srgb, var(--text-color) 30%, transparent);
+    box-sizing: border-box;
+    padding: 2px;
+}
+
+/* ==========================================================================
+   07. POST OBJECT HOUSING COMPONENTS
    ========================================================================== */
 article {
     margin-bottom: 60px;
@@ -266,7 +314,7 @@ article img, article video {
 }
 
 /* ==========================================================================
-   06. STICKY ARCHIVE INDEX SIDEBAR TREE
+   08. STICKY ARCHIVE INDEX SIDEBAR TREE
    ========================================================================== */
 #archive-sidebar {
     position: sticky;
@@ -339,7 +387,7 @@ article img, article video {
 }
 
 /* ==========================================================================
-   07. DYNAMIC DIARY NOTEBOOK SUB-THEME
+   09. DYNAMIC DIARY NOTEBOOK SUB-THEME
    ========================================================================== */
 #posts-column.diary-mode-active article {
     background-color: var(--diary-page-color); 
@@ -364,7 +412,7 @@ article img, article video {
 }
 
 /* ==========================================================================
-   08. ABOUT ME INTERFACE & SOCIAL CONNECT BLOCKS
+   10. ABOUT ME INTERFACE & SOCIAL CONNECT BLOCKS
    ========================================================================== */
 #about-page h2 {
     font-size: 14px;
@@ -399,7 +447,7 @@ article img, article video {
 }
 
 /* ==========================================================================
-   09. GLOBAL RESPONSIVE MEDIA BREAKPOINTS
+   11. GLOBAL RESPONSIVE MEDIA BREAKPOINTS
    ========================================================================== */
 @media (max-width: 900px) {
     body {

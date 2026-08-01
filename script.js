@@ -23,6 +23,7 @@ const artDatabase = [
     },
 ];
 
+
 // Active layout state trackers
 let currentGlobalTag = "all";
 
@@ -59,16 +60,40 @@ function displayPosts(filterTag = "all", filterYear = null, filterMonth = null) 
         // Media Template Logic: Smart Router for Local Video, YouTube, Image, or Text-Only
         let mediaHTML = "";
         
-        if (post.videoFile) {
-            // Path A: Local Video Engine (Built-in Controls)
-            mediaHTML = `
-                <div class="media-container">
-                    <video controls loop muted playsinline poster="${post.image || ''}" class="portfolio-video">
-                        <source src="${post.videoFile}" type="video/mp4">
-                        Your browser does not support the video tag.
-                    </video>
-                </div>
-            `;
+                if (post.videoFile) {
+            // Path A: Multi-Video Collage Matrix or Single Local Video Viewer
+            let videosHTML = "";
+            
+            if (Array.isArray(post.videoFile)) {
+                // Determine layout modifier class depending on the video count (2, 3, or 4 videos)
+                const countClass = `collage-count-${post.videoFile.length}`;
+                
+                // Wrap the list inside a multi-video collage grid container matching your image layout
+                videosHTML = `
+                    <div class="collage-grid-matrix ${countClass}" style="display: grid; gap: 16px; margin-bottom: 12px; width: 100%;">
+                        ${post.videoFile.map(vidSrc => `
+                            <div class="collage-item" style="width: 100%; overflow: hidden; border-radius: 4px; background-color: var(--dashboard-bg);">
+                                <video controls loop muted playsinline class="portfolio-video" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                    <source src="${vidSrc}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+            } else {
+                // Traditional single local video path remains completely untouched
+                videosHTML = `
+                    <div class="media-container">
+                        <video controls loop muted playsinline poster="${post.image || ''}" class="portfolio-video">
+                            <source src="${post.videoFile}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                `;
+            }
+            mediaHTML = videosHTML;
+
         } else if (post.youtubeId) {
             // Path B: YouTube Cloud Embed Engine (Optimized 16:9 Player)
             mediaHTML = `
@@ -83,16 +108,33 @@ function displayPosts(filterTag = "all", filterYear = null, filterMonth = null) 
                     </iframe>
                 </div>
             `;
-        } else if (post.image && post.image.trim() !== "") {
-            // Path C: Standard Static Image Viewer
-            mediaHTML = `
-                <div class="media-container">
-                    <img src="${post.image}" alt="Content Artifact View">
-                </div>
-            `;
-        } else {
-            // Path D: Text-only Thought or Diary Entry (No media box)
-            mediaHTML = "";
+        } else if (post.image && (Array.isArray(post.image) || post.image.trim() !== "")) {
+            // Path C: Multi-Image Collage Matrix (object-fit: contain) or Single Image Viewer
+            let imagesHTML = "";
+            
+            if (Array.isArray(post.image)) {
+                // Determine layout modifier class depending on the image count
+                const countClass = `collage-count-${post.image.length}`;
+                
+                // Wrap the entire list inside a single, compact collage grid container
+                imagesHTML = `
+                    <div class="collage-grid-matrix ${countClass}" style="display: grid; gap: 12px; margin-bottom: 12px; width: 100%;">
+                        ${post.image.map(imgSrc => `
+                            <div class="collage-item" style="width: 100%; overflow: hidden; border-radius: 4px; background-color: var(--bg-color);">
+                                <img src="${imgSrc}" alt="Content Artifact View" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+            } else {
+                // Traditional single image path remains untouched
+                imagesHTML = `
+                    <div class="media-container">
+                        <img src="${post.image}" alt="Content Artifact View">
+                    </div>
+                `;
+            }
+            mediaHTML = imagesHTML;
         }
 
         article.innerHTML = `
