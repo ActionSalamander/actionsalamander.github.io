@@ -275,7 +275,7 @@ function resolveUrlRoute() {
     } else if (hash.includes("/") && !hash.startsWith("#posts/")) {
         // MATCH DETECTED: Decodes patterns like #thoughts/slug, #video/slug, #art/slug, or #post/slug
         const hashParts = hash.split("/");
-        const routePrefix = hashParts[0].replace("#", ""); // Extracted tag folder string
+        const routePrefix = hashParts[0].replace("#", ""); // Extracted tag folder string (e.g., "thoughts")
         const postSlug = hashParts[1]; // Extracted unique post asset identifier
         
         currentGlobalTag = routePrefix === "post" ? "all" : routePrefix;
@@ -286,8 +286,29 @@ function resolveUrlRoute() {
         const targetBtn = document.getElementById(`btn-${currentGlobalTag}`);
         if (targetBtn) targetBtn.classList.add("active");
         
+        // --- ADD THESE LINES TO FIX YOUR TRAP CRASH ---
+        const gridContainer = document.getElementById("studio-grid");
+        const feedColumn = document.getElementById("posts-column");
+
+        // 1. Manage your responsive 2-column showcase meshes for art or videos
+        if (currentGlobalTag === 'art' || currentGlobalTag === 'rkgk' || currentGlobalTag === 'video') {
+            if (gridContainer) gridContainer.classList.add("grid-view-active"); 
+        } else {
+            if (gridContainer) gridContainer.classList.remove("grid-view-active"); 
+        }
+
+        // 2. FIXED: Toggle your custom notebook rules if the deep link is a diary entry!
+        if (currentGlobalTag === 'thoughts') {
+            if (feedColumn) feedColumn.classList.add("diary-mode-active"); 
+        } else {
+            if (feedColumn) feedColumn.classList.remove("diary-mode-active"); 
+        }
+        
+        // ----------------------------------------------
+        
         displayPosts("all", null, null, postSlug);
     } else {
+
         // Handle normal category tag navigation (#posts, #art, #video, #thoughts, #rkgk)
         const activeFeedTag = hash === "#posts" ? "all" : hash.replace("#", "");
         currentGlobalTag = activeFeedTag;
