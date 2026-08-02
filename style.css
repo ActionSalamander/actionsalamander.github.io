@@ -299,7 +299,7 @@ article img, article video {
 .post-footer {
     margin-top: 20px;
     padding-bottom: 30px;
-    border-bottom: 1px dotted var(--border-color);
+    border-bottom: 1px dotted var(--diary-ink-color);
 }
 
 .tags {
@@ -319,13 +319,18 @@ article img, article video {
 .copy-permalink-btn {
     background: transparent;
     border: none;
-    color: var(--text-color);
+    color: var(--diary-ink-color);
     font-family: inherit;
     font-size: 13px;
     cursor: pointer;
     padding: 0;
     margin-left: auto; /* Pushes the button to the far right side of the post footer bar */
     letter-spacing: 0.5px;
+}
+
+.copy-permalink-btn:hover, .copy-permalink-btn.active {
+    background-color: #111111;
+    color: #F9F9F9;
 }
 
 /* Give the post footer a flex layout so the button rows align perfectly */
