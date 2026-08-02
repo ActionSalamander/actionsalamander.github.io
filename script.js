@@ -236,12 +236,14 @@ function filterByTimeline(year, month, element) {
    04. NAVIGATION INTERFACE PANEL MANAGEMENT (WITH HASH ROUTER DISPATCH)
    ========================================================================== */
 function filterFeed(tag) {
-    // If clicking home or about, point the URL hash directly to those tab routes
-    if (tag === 'home' || tag === 'about') {
-        window.location.hash = `#${tag}`;
+    const targetHash = tag === "all" ? "#posts" : `#${tag}`;
+    
+    // LOGIC FIX: If the user clicks a nav tab button they are ALREADY viewing, force a manual trigger reset!
+    if (window.location.hash === targetHash) {
+        resolveUrlRoute();
     } else {
-        // Handle post filtering categories cleanly
-        window.location.hash = tag === "all" ? "#posts" : `#${tag}`;
+        // Otherwise, alter the URL string hash normally and let hashchange handle it
+        window.location.hash = targetHash;
     }
 }
 
@@ -275,40 +277,33 @@ function resolveUrlRoute() {
     } else if (hash.includes("/") && !hash.startsWith("#posts/")) {
         // MATCH DETECTED: Decodes patterns like #thoughts/slug, #video/slug, #art/slug, or #post/slug
         const hashParts = hash.split("/");
-        const routePrefix = hashParts[0].replace("#", ""); // Extracted tag folder string (e.g., "thoughts")
-        const postSlug = hashParts[1]; // Extracted unique post asset identifier
+        const routePrefix = hashParts[0].replace("#", ""); 
+        const postSlug = hashParts[1]; 
         
         currentGlobalTag = routePrefix === "post" ? "all" : routePrefix;
         
         switchTab('posts');
         
-        // Match navigation highlight frames to the shared category folder path natively
         const targetBtn = document.getElementById(`btn-${currentGlobalTag}`);
         if (targetBtn) targetBtn.classList.add("active");
         
-        // --- ADD THESE LINES TO FIX YOUR TRAP CRASH ---
         const gridContainer = document.getElementById("studio-grid");
         const feedColumn = document.getElementById("posts-column");
 
-        // 1. Manage your responsive 2-column showcase meshes for art or videos
         if (currentGlobalTag === 'art' || currentGlobalTag === 'rkgk' || currentGlobalTag === 'video') {
             if (gridContainer) gridContainer.classList.add("grid-view-active"); 
         } else {
             if (gridContainer) gridContainer.classList.remove("grid-view-active"); 
         }
 
-        // 2. FIXED: Toggle your custom notebook rules if the deep link is a diary entry!
         if (currentGlobalTag === 'thoughts') {
             if (feedColumn) feedColumn.classList.add("diary-mode-active"); 
         } else {
             if (feedColumn) feedColumn.classList.remove("diary-mode-active"); 
         }
         
-        // ----------------------------------------------
-        
         displayPosts("all", null, null, postSlug);
     } else {
-
         // Handle normal category tag navigation (#posts, #art, #video, #thoughts, #rkgk)
         const activeFeedTag = hash === "#posts" ? "all" : hash.replace("#", "");
         currentGlobalTag = activeFeedTag;
@@ -317,6 +312,11 @@ function resolveUrlRoute() {
         const targetBtn = document.getElementById(`btn-${activeFeedTag}`);
         if (targetBtn) targetBtn.classList.add("active");
         
+        // --- FIXED SIDEBAR CALENDAR RESET TARGET MECHANISM ---
+        // Strip out highlight tracking selectors from whichever timeline calendar month was clicked
+        document.querySelectorAll(".archive-months-list button").forEach(btn => btn.classList.remove("active"));
+        // -----------------------------------------------------
+
         const gridContainer = document.getElementById("studio-grid");
         const feedColumn = document.getElementById("posts-column");
         
@@ -331,9 +331,12 @@ function resolveUrlRoute() {
         } else {
             if (feedColumn) feedColumn.classList.remove("diary-mode-active");
         }
+        
+        // Pass ONLY your main active category tag keyword so old trailing month filters evaluate to null
         displayPosts(activeFeedTag);
     }
 }
+
 
 /* ==========================================================================
    05. SYSTEM BOOTSTRAP INITIALIZATION ENGINE
