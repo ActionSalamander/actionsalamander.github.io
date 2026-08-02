@@ -31,22 +31,23 @@
     <div id="container">
         
         <!-- HEADER NAVIGATION LAYER -->
-        <header>
-            <h1 onclick="switchTab('home')">ACTION SALAMANDER</h1>
-            <nav>
-                <ul>
-                    <li><button onclick="switchTab('home')" id="btn-home" class="active">[ Home ]</button></li>
-                    <li><button onclick="filterFeed('all')" id="btn-all">[ Posts ]</button></li>
-                    <li><button onclick="filterFeed('art')" id="btn-art">[ Gallery ]</button></li>
-                    <li><button onclick="filterFeed('rkgk')" id="btn-rkgk">[ Sketch ]</button></li>
-                    <li><button onclick="filterFeed('video')" id="btn-video">[ Animation ]</button></li>
-                    <li><button onclick="filterFeed('thoughts')" id="btn-thoughts">[ Diary ]</button></li>
-                    <li><button onclick="switchTab('about')" id="btn-about">[ About ]</button></li>
-                    <li><button onclick="toggleDarkMode()" id="btn-dark-mode">[ ◑ ]</button></li>
-
-                </ul>
-            </nav>
-        </header>
+    <header>
+        <!-- Clicking the main logo title now safely clears the hash back to home -->
+        <h1 onclick="filterFeed('home')">ACTION SALAMANDER</h1>
+        <nav>
+            <ul>
+                <!-- FIXED: All click paths now route through filterFeed() to update the URL hashes cleanly -->
+                <li><button onclick="filterFeed('home')" id="btn-home" class="active">[ Home ]</button></li>
+                <li><button onclick="filterFeed('all')" id="btn-all">[ Posts ]</button></li>
+                <li><button onclick="filterFeed('art')" id="btn-art">[ Gallery ]</button></li>
+                <li><button onclick="filterFeed('rkgk')" id="btn-rkgk">[ Sketch ]</button></li>
+                <li><button onclick="filterFeed('video')" id="btn-video">[ Animation ]</button></li>
+                <li><button onclick="filterFeed('thoughts')" id="btn-thoughts">[ Diary ]</button></li>
+                <li><button onclick="filterFeed('about')" id="btn-about">[ About ]</button></li>
+                <li><button onclick="toggleDarkMode()" id="btn-dark-mode">[ ◑ ]</button></li>
+            </ul>
+        </nav>
+    </header>
 
         <!-- MAIN LAYOUT MATRIX -->
         <main>

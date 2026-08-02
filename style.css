@@ -314,7 +314,30 @@ article img, article video {
 }
 
 /* ==========================================================================
-   08. STICKY ARCHIVE INDEX SIDEBAR TREE
+   08. MINIMALIST SHARE/COPY BUTTON COMPONENT
+   ========================================================================== */
+.copy-permalink-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0;
+    margin-left: auto; /* Pushes the button to the far right side of the post footer bar */
+    letter-spacing: 0.5px;
+}
+
+/* Give the post footer a flex layout so the button rows align perfectly */
+.post-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+/* ==========================================================================
+   09. STICKY ARCHIVE INDEX SIDEBAR TREE
    ========================================================================== */
 #archive-sidebar {
     position: sticky;
@@ -387,7 +410,7 @@ article img, article video {
 }
 
 /* ==========================================================================
-   09. DYNAMIC DIARY NOTEBOOK SUB-THEME
+   10. DYNAMIC DIARY NOTEBOOK SUB-THEME
    ========================================================================== */
 #posts-column.diary-mode-active article {
     background-color: var(--diary-page-color); 
@@ -412,7 +435,7 @@ article img, article video {
 }
 
 /* ==========================================================================
-   10. ABOUT ME INTERFACE & SOCIAL CONNECT BLOCKS
+   11. ABOUT ME INTERFACE & SOCIAL CONNECT BLOCKS
    ========================================================================== */
 #about-page h2 {
     font-size: 14px;
@@ -447,7 +470,7 @@ article img, article video {
 }
 
 /* ==========================================================================
-   11. GLOBAL RESPONSIVE MEDIA BREAKPOINTS
+   12. GLOBAL RESPONSIVE MEDIA BREAKPOINTS
    ========================================================================== */
 @media (max-width: 900px) {
     body {
