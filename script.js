@@ -5,28 +5,6 @@
 const artDatabase = [
 
     {
-        // post-002
-        slug: "wip-kamen-rider-black",
-        title: "WIP! Kamen Rider Black",    
-        year: "2026",
-        month: "August",
-        date: "AUGUST 01, 2026",
-        // Pass a bracketed list of image paths instead of a single string!
-        image: [
-            "images/Illustration2.2r.jpg",
-            "images/Illustration2.4r.jpg"
-        ],
-        caption: `Drawing my Favourite Kamen Rider.<br><br>
-        This is the first time I actually gave the rough anatomy a set of <strong> balls</strong>...<br>
-        ...and surprisingly, it helped, haha.
-
-        <div style="text-align: right; font-size: 13px; opacity: 0.5; margin-top: 15px;">
-            — Saturday 9:36 PM
-        </div>`,
-        tags: ["rkgk"]
-    },
-
-    {
         // post-001
         slug: "first-post",
         title: "HOME",
