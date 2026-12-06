@@ -1,387 +1,584 @@
-/* ==========================================================================
-   01. CENTRAL CONTENT DATABASE ARCHIVE
+/* ========================================================================== 
+   01. POST DATABASE
+   Add new posts at the beginning of this array so the newest entry appears first.
+
+   `caption` accepts trusted HTML for formatting. Keep it to content you author.
+   Optional media fields:
+     image: "path/to/image.jpg" OR ["image-1.jpg", "image-2.jpg"]
+     imageAlt: "Description of the artwork" OR ["Description 1", "Description 2"]
+     videoFile: "path/to/video.mp4" OR ["video-1.mp4", "video-2.mp4"]
+     youtubeId: "YouTube video ID"
    ========================================================================== */
-// Whenever you finish an artwork, sketch, or diary log, append a new block to the top of this array!
 const artDatabase = [
 
-    {
-        // post-001
-        slug: "first-post",
-        title: "HOME",
-        year: "2026",
-        month: "July",
-        date: "JULY 29, 2026",
-        image: "", 
-        caption: `I guess I'm home.<br>
-        Feels great to have a personal base, and I'll take care of it.<br><br>
-
-        <em>cozy~</em>
-
-        <div style="text-align: right; font-size: 13px; opacity: 0.5; margin-top: 15px;">
-            — Wednesday 5:44 PM
-        </div>`,
-        tags: ["thoughts"]
-    },
 ];
 
-// Active layout state trackers
-let currentGlobalTag = "all";
-
-/* ==========================================================================
-   02. DYNAMIC LAYOUT RENDERING ENGINE (WITH PERMALINKS & COPY BUTTON)
+/* ========================================================================== 
+   02. SHARED STATE AND ROUTE CONFIGURATION
    ========================================================================== */
-function displayPosts(filterTag = "all", filterYear = null, filterMonth = null, isolateSlug = null) {
-    const postFeed = document.getElementById("posts-column");
-    if (!postFeed) return;
-    
-    postFeed.innerHTML = ""; 
+const VALID_FEED_TAGS = new Set(["all", "art", "rkgk", "video", "thoughts"]);
+const GRID_FEED_TAGS = new Set(["art", "rkgk", "video"]);
+const THEME_STORAGE_KEY = "portfolio-theme";
 
-    let filteredData = artDatabase;
+let currentFeedTag = "all";
+let currentArchiveFilter = null;
 
-    // Route A: If the URL is isolating a single post, filter out everything else completely
-    if (isolateSlug) {
-        filteredData = artDatabase.filter(post => post.slug === isolateSlug);
-        
-        // Add a clean minimalist "Back to Feed" shortcut if looking at a single post page
-        if (filteredData.length > 0) {
-            const backBtn = document.createElement("div");
-            backBtn.style.marginBottom = "30px";
-            backBtn.innerHTML = `<button onclick="window.location.hash = '#posts'" style="background:transparent; border:1px solid var(--border-color); color:var(--text-color); font-family:inherit; padding:8px 12px; cursor:pointer;">[ ← Back to Timeline ]</button>`;
-            postFeed.appendChild(backBtn);
+const elements = {};
+
+/* ========================================================================== 
+   03. SMALL HELPERS
+   ========================================================================== */
+function getElement(id) {
+    return document.getElementById(id);
+}
+
+function createElement(tagName, className = "", text = "") {
+    const element = document.createElement(tagName);
+
+    if (className) element.className = className;
+    if (text !== "") element.textContent = text;
+
+    return element;
+}
+
+function getPostTags(post) {
+    return Array.isArray(post.tags) ? post.tags : [];
+}
+
+function getPermalink(post) {
+    const routePrefix = currentFeedTag === "all" ? "post" : currentFeedTag;
+    const url = new URL(window.location.href);
+    url.hash = `${routePrefix}/${encodeURIComponent(post.slug)}`;
+    return url.href;
+}
+
+function isNonEmptyString(value) {
+    return typeof value === "string" && value.trim() !== "";
+}
+
+function getMonthOrder(month) {
+    const monthIndex = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ].indexOf(month);
+
+    return monthIndex === -1 ? 99 : monthIndex;
+}
+
+/* ========================================================================== 
+   04. MEDIA RENDERING
+   ========================================================================== */
+function createImage(src, altText) {
+    const image = createElement("img", "portfolio-image");
+    image.src = src;
+    image.alt = altText;
+    image.loading = "lazy";
+    image.decoding = "async";
+    return image;
+}
+
+function createVideo(src, poster = "") {
+    const video = createElement("video", "portfolio-video");
+    video.controls = true;
+    video.loop = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+
+    if (isNonEmptyString(poster)) video.poster = poster;
+
+    const source = document.createElement("source");
+    source.src = src;
+    source.type = "video/mp4";
+    video.appendChild(source);
+
+    return video;
+}
+
+function createCollage(items, mediaType, post) {
+    if (!Array.isArray(items)) return null;
+
+    const validItems = items.filter(isNonEmptyString);
+    if (validItems.length === 0) return null;
+
+    const collage = createElement(
+        "div",
+        `collage-grid-matrix collage-count-${validItems.length}`
+    );
+
+    validItems.forEach((src, index) => {
+
+        const item = createElement("div", "collage-item");
+
+        if (mediaType === "video") {
+            item.appendChild(createVideo(src));
+        } else {
+            const altText = Array.isArray(post.imageAlt)
+                ? post.imageAlt[index]
+                : post.imageAlt;
+            item.appendChild(
+                createImage(src, altText || `${post.title || "Portfolio"} — image ${index + 1}`)
+            );
         }
-    } else {
-        // Route B: Standard feed views (Filter by tab category tags and time constraints)
-        filteredData = filterTag === "all" 
-            ? artDatabase 
-            : artDatabase.filter(post => post.tags.includes(filterTag));
 
-        if (filterYear && filterMonth) {
-            filteredData = filteredData.filter(post => post.year === filterYear && post.month === filterMonth);
-        }
+        collage.appendChild(item);
+    });
+
+    return collage.children.length ? collage : null;
+}
+
+function renderMedia(post) {
+    // Video files take priority, followed by YouTube, then still images.
+    if (Array.isArray(post.videoFile) && post.videoFile.length > 0) {
+        return createCollage(post.videoFile, "video", post);
     }
 
-    if (filteredData.length === 0) {
-        postFeed.innerHTML = `<p class="caption">[ LOG MESSAGE: NO ARCHIVES DISCOVERED FOR SELECTION ]</p>`;
+    if (isNonEmptyString(post.videoFile)) {
+        const wrapper = createElement("div", "media-container");
+        const poster = typeof post.image === "string" ? post.image : "";
+        wrapper.appendChild(createVideo(post.videoFile, poster));
+        return wrapper;
+    }
+
+    if (isNonEmptyString(post.youtubeId)) {
+        const wrapper = createElement("div", "media-container youtube-container");
+        const iframe = document.createElement("iframe");
+        const videoId = encodeURIComponent(post.youtubeId);
+
+        iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?controls=1&loop=1&playlist=${videoId}&rel=0&modestbranding=1`;
+        iframe.title = `${post.title || "Portfolio"} — YouTube video`;
+        iframe.loading = "lazy";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        wrapper.appendChild(iframe);
+        return wrapper;
+    }
+
+    if (Array.isArray(post.image) && post.image.length > 0) {
+        return createCollage(post.image, "image", post);
+    }
+
+    if (isNonEmptyString(post.image)) {
+        const wrapper = createElement("div", "media-container");
+        wrapper.appendChild(
+            createImage(post.image, post.imageAlt || `${post.title || "Portfolio"} artwork`)
+        );
+        return wrapper;
+    }
+
+    return null;
+}
+
+/* ========================================================================== 
+   05. POST CARD RENDERING AND FEED FILTERING
+   ========================================================================== */
+function renderPost(post) {
+    const article = createElement("article", "post-card");
+    const header = createElement("div", "post-header-meta");
+    const title = createElement("h2", "post-title-top", post.title || "Untitled");
+    const date = createElement("time", "post-date-top", post.date || "");
+
+    header.append(title, date);
+    article.appendChild(header);
+
+    const media = renderMedia(post);
+    if (media) article.appendChild(media);
+
+    const caption = createElement("div", "caption");
+    // Captions intentionally support author-written HTML (links, emphasis, paragraphs, etc.).
+    caption.innerHTML = post.caption || "";
+    article.appendChild(caption);
+
+    const footer = createElement("div", "post-footer");
+    const tags = createElement("div", "tags");
+
+    getPostTags(post).forEach(tag => {
+        tags.appendChild(createElement("span", "tag", `#${tag}`));
+    });
+
+    const copyButton = createElement("button", "copy-permalink-btn", "[ Copy Link ]");
+    copyButton.type = "button";
+    copyButton.dataset.copyPermalink = getPermalink(post);
+    copyButton.setAttribute("aria-label", `Copy link to ${post.title || "this post"}`);
+
+    footer.append(tags, copyButton);
+    article.appendChild(footer);
+
+    return article;
+}
+
+function getFilteredPosts(filterTag, filterYear = null, filterMonth = null, isolateSlug = null) {
+    let posts = artDatabase;
+
+    if (isolateSlug) {
+        return posts.filter(post => post.slug === isolateSlug);
+    }
+
+    if (filterTag !== "all") {
+        posts = posts.filter(post => getPostTags(post).includes(filterTag));
+    }
+
+    if (filterYear && filterMonth) {
+        posts = posts.filter(post =>
+            String(post.year) === String(filterYear) && post.month === filterMonth
+        );
+    }
+
+    return posts;
+}
+
+function displayPosts({ filterTag = currentFeedTag, filterYear = null, filterMonth = null, isolateSlug = null, backHash = "#posts" } = {}) {
+    const postFeed = elements.postsColumn;
+    if (!postFeed) return;
+
+    postFeed.replaceChildren();
+
+    const posts = getFilteredPosts(filterTag, filterYear, filterMonth, isolateSlug);
+
+    if (isolateSlug && posts.length > 0) {
+        const backLink = createElement("a", "back-to-feed", "[ ← Back to Timeline ]");
+        backLink.href = backHash;
+        postFeed.appendChild(backLink);
+    }
+
+    if (posts.length === 0) {
+        const emptyMessage = createElement(
+            "p",
+            "caption empty-state",
+            "[ LOG MESSAGE: NO ARCHIVES DISCOVERED FOR SELECTION ]"
+        );
+        postFeed.appendChild(emptyMessage);
         return;
     }
 
-    // Process array matrices into physical DOM container cards
-    filteredData.forEach((post) => {
-        const article = document.createElement("article");
-        const tagHTML = post.tags.map(t => `<span>#${t}</span>`).join(" ");
-        
-        let mediaHTML = "";
-        
-        if (post.videoFile) {
-            if (Array.isArray(post.videoFile)) {
-                const countClass = `collage-count-${post.videoFile.length}`;
-                mediaHTML = `
-                    <div class="collage-grid-matrix ${countClass}" style="display: grid; gap: 16px; margin-bottom: 12px; width: 100%;">
-                        ${post.videoFile.map(vidSrc => `
-                            <div class="collage-item" style="width: 100%; overflow: hidden; border-radius: 4px; background-color: var(--dashboard-bg);">
-                                <video controls loop muted playsinline class="portfolio-video" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                                    <source src="${vidSrc}" type="video/mp4">
-                                </video>
-                            </div>
-                        `).join("")}
-                    </div>
-                `;
-            } else {
-                mediaHTML = `
-                    <div class="media-container">
-                        <video controls loop muted playsinline poster="${post.image || ''}" class="portfolio-video">
-                            <source src="${post.videoFile}" type="video/mp4">
-                        </video>
-                    </div>
-                `;
-            }
-        } else if (post.youtubeId) {
-            mediaHTML = `
-                <div class="media-container" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin-bottom: 12px;">
-                    <iframe 
-                        src="https://www.youtube-nocookie.com/embed/${post.youtubeId}?controls=1&loop=1&playlist=${post.youtubeId}&rel=0&modestbranding=1" 
-                        title="YouTube video player" 
-                        frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                        allowfullscreen 
-                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 4px;">
-                    </iframe>
-                </div>
-            `;
-        } else if (post.image && (Array.isArray(post.image) || post.image.trim() !== "")) {
-            let imagesHTML = "";
-            if (Array.isArray(post.image)) {
-                const countClass = `collage-count-${post.image.length}`;
-                imagesHTML = `
-                    <div class="collage-grid-matrix ${countClass}" style="display: grid; gap: 16px; margin-bottom: 12px; width: 100%;">
-                        ${post.image.map(imgSrc => `
-                            <div class="collage-item" style="width: 100%; overflow: hidden; border-radius: 4px; background-color: var(--dashboard-bg);">
-                                <img src="${imgSrc}" alt="Content Artifact View" style="width: 100%; height: 100%; object-fit: contain; display: block;">
-                            </div>
-                        `).join("")}
-                    </div>
-                `;
-            } else {
-                imagesHTML = `
-                    <div class="media-container">
-                        <img src="${post.image}" alt="Content Artifact View">
-                    </div>
-                `;
-            }
-            mediaHTML = imagesHTML;
-        }
-
-        // DYNAMIC TAG PERMALINK GENERATOR: Match the hash prefix to the active feed layout row
-        let urlPrefix = "post"; // Fallback default folder flag
-        
-        if (currentGlobalTag && currentGlobalTag !== "all") {
-            urlPrefix = currentGlobalTag; // Uses 'thoughts', 'art', 'video', or 'rkgk' dynamically
-        }
-
-        const postPermalink = `${window.location.origin}${window.location.pathname}#${urlPrefix}/${post.slug}`;
-
-        article.innerHTML = `
-            <div class="post-header-meta">
-                <div class="post-title-top">${post.title}</div>
-                <div class="post-date-top">${post.date}</div>
-            </div>
-            
-            ${mediaHTML}
-                 
-            <div class="caption">${post.caption}</div>
-            <div class="post-footer">
-                <span class="tags">${tagHTML}</span>
-                <!-- Minimalist Share Link Copy Action Button -->
-                <button class="copy-permalink-btn" onclick="copyPermalinkLink('${postPermalink}', this)">[ Copy Link ]</button>
-            </div>
-        `;
-        postFeed.appendChild(article);
-    });
+    const fragment = document.createDocumentFragment();
+    posts.forEach(post => fragment.appendChild(renderPost(post)));
+    postFeed.appendChild(fragment);
 }
 
-/* ==========================================================================
-   03. AUTOMATED COLLAPSIBLE SIDEBAR TREE BUILDER
+/* ========================================================================== 
+   06. ARCHIVE TREE
    ========================================================================== */
 function generateArchiveTree() {
-    const treeContainer = document.getElementById("archive-tree");
+    const treeContainer = elements.archiveTree;
     if (!treeContainer) return;
-    
-    treeContainer.innerHTML = "";
-    const yearsMap = {};
-    
+
+    treeContainer.replaceChildren();
+
+    const yearsMap = new Map();
+
     artDatabase.forEach(post => {
-        if (!yearsMap[post.year]) {
-            yearsMap[post.year] = new Set();
-        }
-        yearsMap[post.year].add(post.month);
+        const year = String(post.year || "Unknown");
+        if (!yearsMap.has(year)) yearsMap.set(year, new Set());
+        if (post.month) yearsMap.get(year).add(post.month);
     });
 
-    const sortedYears = Object.keys(yearsMap).sort((a, b) => b - a);
+    const sortedYears = Array.from(yearsMap.keys()).sort((a, b) => {
+        if (a === "Unknown") return 1;
+        if (b === "Unknown") return -1;
+        return Number(b) - Number(a);
+    });
 
-    sortedYears.forEach((year, index) => {
-        const detailsFolder = document.createElement("details");
-        detailsFolder.className = "archive-year-folder";
-        
-        if (index === 0) {
-            detailsFolder.setAttribute("open", "true");
-        }
-        
-        detailsFolder.innerHTML = `<summary class="archive-year-summary">${year}</summary>`;
-        
-        const monthList = document.createElement("ul");
-        monthList.className = "archive-months-list";
+    sortedYears.forEach((year, yearIndex) => {
+        const folder = createElement("details", "archive-year-folder");
+        folder.open = yearIndex === 0;
 
-        const months = Array.from(yearsMap[year]);
-        
+        const summary = createElement("summary", "archive-year-summary", year);
+        const monthList = createElement("ul", "archive-months-list");
+        const months = Array.from(yearsMap.get(year)).sort(
+            (a, b) => getMonthOrder(a) - getMonthOrder(b)
+        );
+
         months.forEach(month => {
-            const li = document.createElement("li");
-            li.innerHTML = `<button onclick="filterByTimeline('${year}', '${month}', this)">${month}</button>`;
-            monthList.appendChild(li);
+            const listItem = document.createElement("li");
+            const button = createElement("button", "archive-month-button", month);
+            button.type = "button";
+            button.dataset.year = year;
+            button.dataset.month = month;
+            button.setAttribute("aria-pressed", "false");
+            listItem.appendChild(button);
+            monthList.appendChild(listItem);
         });
 
-        detailsFolder.appendChild(monthList);
-        treeContainer.appendChild(detailsFolder);
+        folder.append(summary, monthList);
+        treeContainer.appendChild(folder);
     });
 }
 
-function filterByTimeline(year, month, element) {
-    document.querySelectorAll(".archive-months-list button").forEach(btn => btn.classList.remove("active"));
-    element.classList.add("active");
-    displayPosts(currentGlobalTag, year, month);
+function updateArchiveSelection() {
+    document.querySelectorAll(".archive-month-button").forEach(button => {
+        const isActive = currentArchiveFilter &&
+            button.dataset.year === currentArchiveFilter.year &&
+            button.dataset.month === currentArchiveFilter.month;
+
+        button.classList.toggle("active", Boolean(isActive));
+        button.setAttribute("aria-pressed", String(Boolean(isActive)));
+    });
 }
 
-/* ==========================================================================
-   04. NAVIGATION INTERFACE PANEL MANAGEMENT (WITH HASH ROUTER DISPATCH)
+function filterByTimeline(year, month) {
+    currentArchiveFilter = { year, month };
+    displayPosts({
+        filterTag: currentFeedTag,
+        filterYear: year,
+        filterMonth: month
+    });
+    updateArchiveSelection();
+}
+
+/* ========================================================================== 
+   07. HASH ROUTER AND PAGE NAVIGATION
    ========================================================================== */
-function filterFeed(tag) {
-    const targetHash = tag === "all" ? "#posts" : `#${tag}`;
-    
-    // LOGIC FIX: If the user clicks a nav tab button they are ALREADY viewing, force a manual trigger reset!
+function parseCurrentRoute() {
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash || hash === "home") return { view: "home" };
+    if (hash === "about") return { view: "about" };
+
+    const [prefix, rawSlug] = hash.split("/", 2);
+    const hasSlug = Boolean(rawSlug);
+    let category = prefix;
+
+    // Both #post/slug and #posts/slug are accepted as all-post permalinks.
+    if (prefix === "post" || prefix === "posts" || prefix === "all") {
+        category = "all";
+    }
+
+    if (!VALID_FEED_TAGS.has(category)) {
+        return { view: "home" };
+    }
+
+    let slug = null;
+    if (hasSlug) {
+        try {
+            slug = decodeURIComponent(rawSlug);
+        } catch {
+            slug = rawSlug;
+        }
+    }
+
+    return { view: "posts", category, slug };
+}
+
+function setActivePage(view) {
+    document.querySelectorAll(".tab-content").forEach(panel => {
+        panel.classList.remove("active");
+    });
+
+    const panel = view === "home"
+        ? elements.homePage
+        : view === "about"
+            ? elements.aboutPage
+            : elements.postsPage;
+
+    if (panel) panel.classList.add("active");
+}
+
+function setActiveNavigation(route) {
+    document.querySelectorAll("nav [data-route]").forEach(button => {
+        const routeName = button.dataset.route;
+        const isActive = routeName === route;
+        button.classList.toggle("active", isActive);
+
+        if (isActive) {
+            button.setAttribute("aria-current", "page");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+    });
+}
+
+function resolveUrlRoute() {
+    const route = parseCurrentRoute();
+    const view = route.view;
+
+    setActivePage(view);
+
+    if (view === "home") {
+        setActiveNavigation("home");
+        currentFeedTag = "all";
+        currentArchiveFilter = null;
+        updateArchiveSelection();
+        return;
+    }
+
+    if (view === "about") {
+        setActiveNavigation("about");
+        currentFeedTag = "all";
+        currentArchiveFilter = null;
+        updateArchiveSelection();
+        return;
+    }
+
+    currentFeedTag = route.category;
+    currentArchiveFilter = null;
+    updateArchiveSelection();
+
+    setActiveNavigation(currentFeedTag === "all" ? "all" : currentFeedTag);
+
+    elements.studioGrid.classList.toggle("grid-view-active", GRID_FEED_TAGS.has(currentFeedTag));
+    elements.postsColumn.classList.toggle("diary-mode-active", currentFeedTag === "thoughts");
+
+    const backHash = currentFeedTag === "all" ? "#posts" : `#${currentFeedTag}`;
+    displayPosts({
+        filterTag: currentFeedTag,
+        isolateSlug: route.slug,
+        backHash
+    });
+}
+
+function navigateToRoute(route) {
+    const normalizedRoute = route === "all" ? "posts" : route;
+    const targetHash = `#${normalizedRoute}`;
+
     if (window.location.hash === targetHash) {
+        // Re-selecting the current tab clears an archive month filter.
         resolveUrlRoute();
     } else {
-        // Otherwise, alter the URL string hash normally and let hashchange handle it
         window.location.hash = targetHash;
     }
 }
 
-function switchTab(targetTab) {
-    document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
-    
-    if (targetTab === 'home') {
-        document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
-        document.getElementById("btn-home").classList.add("active");
-        document.getElementById("home-page").classList.add("active");
-    } else if (targetTab === 'posts') {
-        document.getElementById("posts-page-wrapper").classList.add("active");
-    } else if (targetTab === 'about') {
-        document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
-        document.getElementById("btn-about").classList.add("active");
-        document.getElementById("about-page").classList.add("active");
-    }
+/* ========================================================================== 
+   08. LIGHT / DARK THEME
+   ========================================================================== */
+function updateThemeButton() {
+    const button = elements.themeButton;
+    if (!button) return;
+
+    const isDark = document.documentElement.classList.contains("dark-theme");
+    button.textContent = isDark ? "[ ◐ ]" : "[ ◑ ]";
+    button.setAttribute("aria-pressed", String(isDark));
+    button.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    button.title = isDark ? "Switch to light mode" : "Switch to dark mode";
 }
 
-// Master Deep Link Resolver Engine: Decodes URLs on page change or launch
-function resolveUrlRoute() {
-    const hash = window.location.hash || "#home";
-    
-    // Clear menu highlighting tracking hooks across the whole navigation layer
-    document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
-    
-    if (hash === "#home") {
-        switchTab('home');
-    } else if (hash === "#about") {
-        switchTab('about');
-    } else if (hash.includes("/") && !hash.startsWith("#posts/")) {
-        // MATCH DETECTED: Decodes patterns like #thoughts/slug, #video/slug, #art/slug, or #post/slug
-        const hashParts = hash.split("/");
-        const routePrefix = hashParts[0].replace("#", ""); 
-        const postSlug = hashParts[1]; 
-        
-        currentGlobalTag = routePrefix === "post" ? "all" : routePrefix;
-        
-        switchTab('posts');
-        
-        const targetBtn = document.getElementById(`btn-${currentGlobalTag}`);
-        if (targetBtn) targetBtn.classList.add("active");
-        
-        const gridContainer = document.getElementById("studio-grid");
-        const feedColumn = document.getElementById("posts-column");
-
-        if (currentGlobalTag === 'art' || currentGlobalTag === 'rkgk' || currentGlobalTag === 'video') {
-            if (gridContainer) gridContainer.classList.add("grid-view-active"); 
-        } else {
-            if (gridContainer) gridContainer.classList.remove("grid-view-active"); 
-        }
-
-        if (currentGlobalTag === 'thoughts') {
-            if (feedColumn) feedColumn.classList.add("diary-mode-active"); 
-        } else {
-            if (feedColumn) feedColumn.classList.remove("diary-mode-active"); 
-        }
-        
-        displayPosts("all", null, null, postSlug);
-    } else {
-        // Handle normal category tag navigation (#posts, #art, #video, #thoughts, #rkgk)
-        const activeFeedTag = hash === "#posts" ? "all" : hash.replace("#", "");
-        currentGlobalTag = activeFeedTag;
-        switchTab('posts');
-        
-        const targetBtn = document.getElementById(`btn-${activeFeedTag}`);
-        if (targetBtn) targetBtn.classList.add("active");
-        
-        // --- FIXED SIDEBAR CALENDAR RESET TARGET MECHANISM ---
-        // Strip out highlight tracking selectors from whichever timeline calendar month was clicked
-        document.querySelectorAll(".archive-months-list button").forEach(btn => btn.classList.remove("active"));
-        // -----------------------------------------------------
-
-        const gridContainer = document.getElementById("studio-grid");
-        const feedColumn = document.getElementById("posts-column");
-        
-        if (activeFeedTag === 'art' || activeFeedTag === 'rkgk' || activeFeedTag === 'video') {
-            if (gridContainer) gridContainer.classList.add("grid-view-active");
-        } else {
-            if (gridContainer) gridContainer.classList.remove("grid-view-active");
-        }
-        
-        if (activeFeedTag === 'thoughts') {
-            if (feedColumn) feedColumn.classList.add("diary-mode-active");
-        } else {
-            if (feedColumn) feedColumn.classList.remove("diary-mode-active");
-        }
-        
-        // Pass ONLY your main active category tag keyword so old trailing month filters evaluate to null
-        displayPosts(activeFeedTag);
+function loadSavedTheme() {
+    try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        document.documentElement.classList.toggle("dark-theme", savedTheme === "dark");
+    } catch (error) {
+        // The site still works when browser storage is unavailable.
+        console.warn("Theme preference could not be loaded:", error);
     }
+
+    updateThemeButton();
 }
 
-
-/* ==========================================================================
-   05. SYSTEM BOOTSTRAP INITIALIZATION ENGINE
-   ========================================================================== */
-document.addEventListener("DOMContentLoaded", () => {
-    // Persistent theme checks
-    const savedTheme = localStorage.getItem("portfolio-theme");
-    const htmlElement = document.documentElement;
-    const btn = document.getElementById("btn-dark-mode");
-
-    if (savedTheme === "dark") {
-        htmlElement.classList.add("dark-theme");
-        if (btn) btn.innerText = "[ ◐ ]";
-    }
-
-    generateArchiveTree();
-    
-    // NEW VISIT TRACKER: Check if this specific browser tab session has launched your site yet
-    const isCurrentSessionActive = sessionStorage.getItem("session-active");
-
-    if (!isCurrentSessionActive) {
-        // Check if the link contains a slash (/), meaning it is an shared individual post page
-        if (!window.location.hash.includes("/")) {
-            window.location.hash = "#home";
-        }
-        sessionStorage.setItem("session-active", "true");
-    } else {
-        if (!window.location.hash) {
-            window.location.hash = "#home";
-        }
-    }
-    
-    // Launch deep link analyzer
-    resolveUrlRoute();
-    
-    // Listen for live URL changes so browser back/forward buttons work natively
-    window.addEventListener("hashchange", resolveUrlRoute);
-});    
-
-/* ==========================================================================
-    06. SYSTEM ENVIRONMENT LIGHT/DARK MODE TOGGLE
-   ========================================================================== */
 function toggleDarkMode() {
-    const htmlElement = document.documentElement;
-    const btn = document.getElementById("btn-dark-mode");
-    if (!btn) return;
-    
-    htmlElement.classList.toggle("dark-theme");
-    if (htmlElement.classList.contains("dark-theme")) {btn.innerText = "[ ◐ ]"
-        ;localStorage.setItem("portfolio-theme", "dark");
-    } else {
-        btn.innerText = "[ ◑ ]";
-        localStorage.setItem("portfolio-theme", "light");
+    const isDark = document.documentElement.classList.toggle("dark-theme");
+
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+    } catch (error) {
+        console.warn("Theme preference could not be saved:", error);
     }
+
+    updateThemeButton();
 }
 
-/* ==========================================================================
-    07. CLIPBOARD MEMORY HARNESS
+/* ========================================================================== 
+   09. COPY PERMALINK
    ========================================================================== */
-function copyPermalinkLink(textToCopy, buttonElement) {
-    navigator.clipboard.writeText(textToCopy).then(() => {
-        // Visual text animation indicator confirmation
-        buttonElement.innerText = "[ Link Copied! ]";
-        setTimeout(() => {
-            buttonElement.innerText = "[ Copy Link ]";
-        }, 1500);
-    }).catch(err => {
-        console.error("Link capture blocked: ", err);
-    });
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+            await navigator.clipboard.writeText(text);
+            return;
+        } catch (error) {
+            // Try the compatibility fallback below.
+        }
+    }
+
+    const temporaryInput = createElement("textarea");
+    temporaryInput.value = text;
+    temporaryInput.setAttribute("readonly", "");
+    temporaryInput.style.position = "fixed";
+    temporaryInput.style.opacity = "0";
+    document.body.appendChild(temporaryInput);
+    temporaryInput.select();
+
+    const copied = document.execCommand("copy");
+    temporaryInput.remove();
+
+    if (!copied) throw new Error("Clipboard copy was not available in this browser.");
 }
+
+async function handleCopyPermalink(button) {
+    const originalLabel = "[ Copy Link ]";
+
+    try {
+        await copyTextToClipboard(button.dataset.copyPermalink);
+        button.textContent = "[ Link Copied! ]";
+        button.classList.add("active");
+    } catch (error) {
+        console.warn("Permalink could not be copied:", error);
+        button.textContent = "[ Copy Failed ]";
+    }
+
+    window.setTimeout(() => {
+        if (!button.isConnected) return;
+        button.textContent = originalLabel;
+        button.classList.remove("active");
+    }, 1600);
+}
+
+/* ========================================================================== 
+   10. EVENT WIRING AND INITIALISATION
+   ========================================================================== */
+function cacheElements() {
+    elements.homePage = getElement("home-page");
+    elements.postsPage = getElement("posts-page-wrapper");
+    elements.aboutPage = getElement("about-page");
+    elements.postsColumn = getElement("posts-column");
+    elements.archiveTree = getElement("archive-tree");
+    elements.studioGrid = getElement("studio-grid");
+    elements.themeButton = getElement("btn-dark-mode");
+}
+
+function bindEvents() {
+    document.addEventListener("click", event => {
+        const routeButton = event.target.closest("[data-route]");
+        if (routeButton) {
+            navigateToRoute(routeButton.dataset.route);
+            return;
+        }
+
+        if (event.target.closest("#btn-dark-mode")) {
+            toggleDarkMode();
+            return;
+        }
+
+        const archiveButton = event.target.closest(".archive-month-button");
+        if (archiveButton) {
+            filterByTimeline(archiveButton.dataset.year, archiveButton.dataset.month);
+            return;
+        }
+
+        const copyButton = event.target.closest("[data-copy-permalink]");
+        if (copyButton) {
+            handleCopyPermalink(copyButton);
+        }
+    });
+
+    window.addEventListener("hashchange", resolveUrlRoute);
+}
+
+function initialiseSite() {
+    cacheElements();
+    loadSavedTheme();
+    generateArchiveTree();
+    bindEvents();
+
+    if (!window.location.hash) {
+        window.history.replaceState(
+            null,
+            "",
+            `${window.location.pathname}${window.location.search}#home`
+        );
+    }
+
+    resolveUrlRoute();
+}
+
+document.addEventListener("DOMContentLoaded", initialiseSite);

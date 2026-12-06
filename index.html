@@ -3,117 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Action Salamander — Studio Journal</title>
-    <link rel="icon" type="image/png" href="images/icon/favicon_AC1.png">
-    
-    <!-- Standard SEO Meta Tags -->
     <meta name="description" content="Personal space and digital art portfolio of Action Salamander. Explore 2D animation practices, sketches, and studio journals.">
     <meta name="keywords" content="Action Salamander, art portfolio, 2D animation, sketch, animation loop, indie web, studio journal">
     <meta name="author" content="Action Salamander">
     <meta name="robots" content="index, follow">
 
-    <!-- Open Graph Protocol (Controls how Tumblr/Discord show your link) -->
     <meta property="og:title" content="Action Salamander — Studio Journal">
     <meta property="og:description" content="Explore the personal space, sketches, and 2D animation practices of Action Salamander.">
-    <!-- <meta property="og:image" content="images/home-0001.jpg"> -->
     <meta property="og:type" content="website">
 
-    <!-- X / Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Action Salamander — Studio Journal">
     <meta name="twitter:description" content="Explore the personal space, sketches, and 2D animation practices of Action Salamander.">
-    <!-- <meta name="twitter:image" content="images/home-0001.jpg"> -->
 
+    <title>Action Salamander — Studio Journal</title>
+    <link rel="icon" type="image/png" href="images/icon/favicon_AC1.png">
+
+    <!-- Apply a saved theme before the stylesheet is painted to avoid a light-mode flash. -->
+    <script>
+        try {
+            if (localStorage.getItem("portfolio-theme") === "dark") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        } catch (error) {
+            // The default light theme remains available if browser storage is blocked.
+        }
+    </script>
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
-
     <div id="container">
-        
-        <!-- HEADER NAVIGATION LAYER -->
-    <header>
-        <!-- Clicking the main logo title now safely clears the hash back to home -->
-        <h1 onclick="filterFeed('home')">ACTION SALAMANDER</h1>
-        <nav>
-            <ul>
-                <!-- FIXED: All click paths now route through filterFeed() to update the URL hashes cleanly -->
-                <li><button onclick="filterFeed('home')" id="btn-home" class="active">[ Home ]</button></li>
-                <li><button onclick="filterFeed('all')" id="btn-all">[ Posts ]</button></li>
-                <li><button onclick="filterFeed('art')" id="btn-art">[ Gallery ]</button></li>
-                <li><button onclick="filterFeed('rkgk')" id="btn-rkgk">[ Sketch ]</button></li>
-                <li><button onclick="filterFeed('video')" id="btn-video">[ Animation ]</button></li>
-                <li><button onclick="filterFeed('thoughts')" id="btn-thoughts">[ Diary ]</button></li>
-                <li><button onclick="filterFeed('about')" id="btn-about">[ About ]</button></li>
-                <li><button onclick="toggleDarkMode()" id="btn-dark-mode">[ ◑ ]</button></li>
-            </ul>
-        </nav>
-    </header>
+        <header class="site-header">
+            <h1>
+                <a class="site-title" href="#home">ACTION SALAMANDER</a>
+            </h1>
 
-        <!-- MAIN LAYOUT MATRIX -->
+            <nav aria-label="Main navigation">
+                <ul>
+                    <li><button type="button" data-route="home" id="btn-home" class="active" aria-current="page">[ Home ]</button></li>
+                    <li><button type="button" data-route="all" id="btn-all">[ Posts ]</button></li>
+                    <li><button type="button" data-route="art" id="btn-art">[ Gallery ]</button></li>
+                    <li><button type="button" data-route="rkgk" id="btn-rkgk">[ Sketch ]</button></li>
+                    <li><button type="button" data-route="video" id="btn-video">[ Video ]</button></li>
+                    <li><button type="button" data-route="thoughts" id="btn-thoughts">[ Diary ]</button></li>
+                    <li><button type="button" data-route="about" id="btn-about">[ About ]</button></li>
+                    <li>
+                        <button
+                            type="button"
+                            id="btn-dark-mode"
+                            class="theme-toggle"
+                            aria-label="Switch to dark mode"
+                            aria-pressed="false"
+                            title="Toggle colour theme">[ ◑ ]</button>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
         <main>
-            <!-- 01. SPECIAL HOME PAGE PANEL -->
-            <div id="home-page" class="tab-content active">
+            <!-- HOME -->
+            <section id="home-page" class="tab-content active" aria-labelledby="home-heading">
                 <div id="home-layout">
-                   <!-- <img id="home-mascot" src="images/home-0001.jpg" alt="Action Salamander Mascot Greeting File"> -->
-                    
+                    <!-- Optional home illustration:
+                    <img id="home-mascot" src="images/home-0001.jpg" alt="Action Salamander mascot">
+                    -->
                     <div id="terminal-dashboard">
-                        <h2>[ STATUS CORE INTERFACE ]</h2>
+                        <h2 id="home-heading">[ STATUS CORE INTERFACE ]</h2>
                         <div class="status-line"><span>WATCHING:</span> N/A <span class="counter">[00/00]</span></div>
                         <div class="status-line"><span>WORKING :</span> Animation Portfolio Drafts</div>
-                        <div class="status-line"><span>PLAYING :</span> N/A </div>
-                        <div class="status-line"><span>READING :</span> N/A </div>                     
+                        <div class="status-line"><span>PLAYING :</span> N/A</div>
+                        <div class="status-line"><span>READING :</span> N/A</div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- 02. DYNAMIC CONTENT POST FEED PANEL (WITH DOUBLE-COLUMN GRID) -->
-            <div id="posts-page-wrapper" class="tab-content">
+            <!-- POSTS / GALLERY / SKETCH / VIDEO / DIARY -->
+            <section id="posts-page-wrapper" class="tab-content" aria-label="Post archive">
                 <div id="studio-grid">
-                    
-                    <!-- LEFT COLUMN: CONTENT STREAM -->
-                    <div id="posts-column">
-                        <!-- JavaScript drops filtered art posts here dynamically -->
+                    <div id="posts-column" aria-live="polite">
+                        <!-- JavaScript renders the selected posts here. -->
                     </div>
 
-                    <!-- RIGHT COLUMN: THE TIMELINE ARCHIVE TREE -->
-                    <aside id="archive-sidebar">
+                    <aside id="archive-sidebar" aria-label="Post archive index">
                         <details id="mobile-archive-wrapper">
-                             <summary id="archive-toggle-btn">[ Open Archive Index ]</summary>
-                                <div class="archive-tree-content">
-                                    <h3>[ ARCHIVE_INDEX ]</h3>
-                                    <div id="archive-tree">
-                                         <!-- JavaScript generates Year -> Month directory trees here dynamically -->
-                                    </div>
+                            <summary id="archive-toggle-btn">[ Open Archive Index ]</summary>
+                            <div class="archive-tree-content">
+                                <h2>[ ARCHIVE_INDEX ]</h2>
+                                <div id="archive-tree">
+                                    <!-- JavaScript generates the year/month archive. -->
                                 </div>
+                            </div>
                         </details>
                     </aside>
+                </div>
+            </section>
 
-                </div> <!-- FIXED: Closed #studio-grid -->
-            </div> <!-- FIXED: Closed #posts-page-wrapper -->
-
-
-            <!-- 03. ABOUT PAGE PANEL -->
-            <div id="about-page" class="tab-content">
-                <h2>[ STATUS: SYSTEM ACTIVE ]</h2>
+            <!-- ABOUT -->
+            <section id="about-page" class="tab-content" aria-labelledby="about-heading">
+                <h2 id="about-heading">[ STATUS: SYSTEM ACTIVE ]</h2>
                 <p>Hey, I'm Action Salamander!</p>
                 <p>I'm a self-taught aspiring artist and animator. I love 2D animation, JRPGs, and Tokusatsu. Someday, I want to create a lot of things.</p>
                 <p>Welcome to my personal space.</p>
 
-                <!-- COMBINED DIRECTORY LINKS -->
                 <div id="social-directory">
                     <h3>[ CONNECT_NET ]</h3>
                     <div class="social-row"><span>X / TWITTER :</span> N/A</div>
-                    <div class="social-row"><span>TUMBLR     :</span> <a href="https://www.tumblr.com/actionsalamander" target="_blank" rel="noopener noreferrer">tumblr.com/actionsalamander</a></div>
-                    
-                    <div class="social-row"><span>EMAIL      :</span> orange_swirl.fifty.six.k@protonmail.com</div>
+                    <div class="social-row">
+                        <span>TUMBLR :</span>
+                        <a href="https://www.tumblr.com/actionsalamander" target="_blank" rel="noopener noreferrer">tumblr.com/actionsalamander</a>
+                    </div>
+                    <div class="social-row">
+                        <span>EMAIL :</span>
+                        orange_swirl.fifty.six.k@protonmail.com
+                    </div>
                 </div>
-
-            </div>
+            </section>
         </main>
-
     </div>
-
-    <!-- MAIN INTERACTIVE SCRIPT CONNECT -->
-    <script src="script.js"></script>
 </body>
 </html>
