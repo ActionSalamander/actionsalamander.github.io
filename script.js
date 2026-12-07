@@ -3,14 +3,32 @@
    Add new posts at the beginning of this array so the newest entry appears first.
 
    `caption` accepts trusted HTML for formatting. Keep it to content you author.
-   Optional media fields:
+
+   NEW MIXED-MEDIA FORMAT (recommended for new posts):
+     media: [
+       { type: "image", src: "path/to/image.jpg", alt: "Image description", caption: "Optional HTML" },
+       { type: "video", src: "path/to/video.mp4", poster: "path/to/poster.jpg", caption: "Optional HTML" },
+       { type: "youtube", id: "YouTube video ID", caption: "Optional HTML" }
+     ]
+   Add each media item in the order you want it to appear. Each item is rendered separately.
+   Individual media captions are optional and accept trusted, author-written HTML.
+
+   LAYOUT (works with both formats):
+     mediaLayout: "stack" OR "grid"
+     - New mixed-media posts default to "stack".
+     - Legacy image/video arrays retain their former collage layout unless overridden.
+     - Single-item legacy posts default to "stack".
+
+   LEGACY FORMAT (still supported for existing posts):
      image: "path/to/image.jpg" OR ["image-1.jpg", "image-2.jpg"]
      imageAlt: "Description of the artwork" OR ["Description 1", "Description 2"]
      videoFile: "path/to/video.mp4" OR ["video-1.mp4", "video-2.mp4"]
      youtubeId: "YouTube video ID"
+
+   When `media` is an array, it takes priority over all legacy media fields.
    ========================================================================== */
 const artDatabase = [
-
+    
 ];
 
 /* ========================================================================== 
@@ -95,79 +113,189 @@ function createVideo(src, poster = "") {
     return video;
 }
 
-function createCollage(items, mediaType, post) {
-    if (!Array.isArray(items)) return null;
+function createYouTubePlayer(videoId, title = "Portfolio — YouTube video") {
+    if (!isNonEmptyString(videoId)) return null;
 
-    const validItems = items.filter(isNonEmptyString);
-    if (validItems.length === 0) return null;
+    const wrapper = createElement("div", "youtube-container");
+    const iframe = document.createElement("iframe");
+    const safeVideoId = encodeURIComponent(videoId);
 
-    const collage = createElement(
-        "div",
-        `collage-grid-matrix collage-count-${validItems.length}`
-    );
+    iframe.src = `https://www.youtube-nocookie.com/embed/${safeVideoId}?controls=1&loop=1&playlist=${safeVideoId}&rel=0&modestbranding=1`;
+    iframe.title = title;
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
 
-    validItems.forEach((src, index) => {
-
-        const item = createElement("div", "collage-item");
-
-        if (mediaType === "video") {
-            item.appendChild(createVideo(src));
-        } else {
-            const altText = Array.isArray(post.imageAlt)
-                ? post.imageAlt[index]
-                : post.imageAlt;
-            item.appendChild(
-                createImage(src, altText || `${post.title || "Portfolio"} — image ${index + 1}`)
-            );
-        }
-
-        collage.appendChild(item);
-    });
-
-    return collage.children.length ? collage : null;
+    wrapper.appendChild(iframe);
+    return wrapper;
 }
 
-function renderMedia(post) {
-    // Video files take priority, followed by YouTube, then still images.
+function createMediaCaption(captionHTML) {
+    if (!isNonEmptyString(captionHTML)) return null;
+
+    const caption = createElement("div", "caption media-item-caption");
+    // Media captions intentionally support author-written HTML, like the main post caption.
+    caption.innerHTML = captionHTML;
+    return caption;
+}
+
+/* Convert both post formats into the same internal media-item structure. */
+function getPostMediaSource(post) {
+    // New mixed-media format takes priority whenever `media` is an array.
+    if (Array.isArray(post.media)) {
+        return {
+            items: post.media,
+            isLegacy: false,
+            legacyCollection: false
+        };
+    }
+
+    // Preserve the original legacy priority and poster-image behaviour.
     if (Array.isArray(post.videoFile) && post.videoFile.length > 0) {
-        return createCollage(post.videoFile, "video", post);
+        return {
+            items: post.videoFile.map(src => ({ type: "video", src })),
+            isLegacy: true,
+            legacyCollection: true
+        };
     }
 
     if (isNonEmptyString(post.videoFile)) {
-        const wrapper = createElement("div", "media-container");
-        const poster = typeof post.image === "string" ? post.image : "";
-        wrapper.appendChild(createVideo(post.videoFile, poster));
-        return wrapper;
+        return {
+            items: [{
+                type: "video",
+                src: post.videoFile,
+                poster: typeof post.image === "string" ? post.image : ""
+            }],
+            isLegacy: true,
+            legacyCollection: false
+        };
     }
 
     if (isNonEmptyString(post.youtubeId)) {
-        const wrapper = createElement("div", "media-container youtube-container");
-        const iframe = document.createElement("iframe");
-        const videoId = encodeURIComponent(post.youtubeId);
-
-        iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?controls=1&loop=1&playlist=${videoId}&rel=0&modestbranding=1`;
-        iframe.title = `${post.title || "Portfolio"} — YouTube video`;
-        iframe.loading = "lazy";
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        iframe.allowFullscreen = true;
-        wrapper.appendChild(iframe);
-        return wrapper;
+        return {
+            items: [{ type: "youtube", id: post.youtubeId }],
+            isLegacy: true,
+            legacyCollection: false
+        };
     }
 
     if (Array.isArray(post.image) && post.image.length > 0) {
-        return createCollage(post.image, "image", post);
+        return {
+            items: post.image.map((src, index) => ({
+                type: "image",
+                src,
+                alt: Array.isArray(post.imageAlt) ? post.imageAlt[index] : post.imageAlt
+            })),
+            isLegacy: true,
+            legacyCollection: true
+        };
     }
 
     if (isNonEmptyString(post.image)) {
-        const wrapper = createElement("div", "media-container");
-        wrapper.appendChild(
-            createImage(post.image, post.imageAlt || `${post.title || "Portfolio"} artwork`)
-        );
-        return wrapper;
+        return {
+            items: [{
+                type: "image",
+                src: post.image,
+                alt: post.imageAlt
+            }],
+            isLegacy: true,
+            legacyCollection: false
+        };
     }
 
-    return null;
+    return { items: [], isLegacy: false, legacyCollection: false };
+}
+
+function isValidMediaItem(item) {
+    if (!item || typeof item !== "object") return false;
+
+    switch (item.type) {
+        case "image":
+        case "video":
+            return isNonEmptyString(item.src);
+        case "youtube":
+            return isNonEmptyString(item.id);
+        default:
+            return false;
+    }
+}
+
+function getMediaLayout(post, mediaSource, itemCount) {
+    if (post.mediaLayout === "grid" || post.mediaLayout === "stack") {
+        return post.mediaLayout;
+    }
+
+    // Keep the old collage appearance for legacy image/video arrays.
+    // New mixed-media posts and single-item posts default to a vertical stack.
+    if (mediaSource.isLegacy && mediaSource.legacyCollection && itemCount > 1) {
+        return "grid";
+    }
+
+    return "stack";
+}
+
+/* Render one normalised media item. */
+function renderMediaItem(item, post, index, layout) {
+    const wrapper = createElement("div", "media-container");
+    let mediaElement = null;
+
+    switch (item.type) {
+        case "image": {
+            const altText = isNonEmptyString(item.alt)
+                ? item.alt
+                : `${post.title || "Portfolio"} — image ${index + 1}`;
+            mediaElement = createImage(item.src, altText);
+            break;
+        }
+
+        case "video":
+            mediaElement = createVideo(item.src, item.poster || "");
+            break;
+
+        case "youtube": {
+            const title = item.title || `${post.title || "Portfolio"} — YouTube video`;
+            mediaElement = createYouTubePlayer(item.id, title);
+            break;
+        }
+
+        default:
+            return null;
+    }
+
+    if (!mediaElement) return null;
+
+    wrapper.appendChild(mediaElement);
+
+    const caption = createMediaCaption(item.caption);
+    if (caption) wrapper.appendChild(caption);
+
+    return wrapper;
+}
+
+function renderMedia(post) {
+    const mediaSource = getPostMediaSource(post);
+    const mediaItems = mediaSource.items.filter(isValidMediaItem);
+
+    if (mediaItems.length === 0) return null;
+
+    const layout = getMediaLayout(post, mediaSource, mediaItems.length);
+    const mediaCollection = createElement(
+        "div",
+        `post-media media-layout-${layout}`
+    );
+
+    if (layout === "grid") {
+        mediaCollection.classList.add("collage-grid-matrix", `collage-count-${mediaItems.length}`);
+        if (mediaItems.length >= 5) mediaCollection.classList.add("collage-count-many");
+    }
+
+    mediaItems.forEach((item, index) => {
+        const renderedItem = renderMediaItem(item, post, index, layout);
+        if (renderedItem) mediaCollection.appendChild(renderedItem);
+    });
+
+    return mediaCollection.children.length > 0 ? mediaCollection : null;
 }
 
 /* ========================================================================== 
@@ -416,7 +544,12 @@ function resolveUrlRoute() {
 
     setActiveNavigation(currentFeedTag === "all" ? "all" : currentFeedTag);
 
-    elements.studioGrid.classList.toggle("grid-view-active", GRID_FEED_TAGS.has(currentFeedTag));
+    // Use the feed grid only for feed listings. Individual post views use the
+    // normal single-column layout so the back link stays above the post.
+    elements.studioGrid.classList.toggle(
+        "grid-view-active",
+        GRID_FEED_TAGS.has(currentFeedTag) && !route.slug
+    );
     elements.postsColumn.classList.toggle("diary-mode-active", currentFeedTag === "thoughts");
 
     const backHash = currentFeedTag === "all" ? "#posts" : `#${currentFeedTag}`;

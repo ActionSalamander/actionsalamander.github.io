@@ -23,7 +23,7 @@
     --diary-page-color: #FFFEFA;
     --diary-text-color: #245E94;
     --diary-ink-color: #245E94;
-    --diary-lines-color: #DBDBDB;
+    --diary-lines-color: #F0EDE6;
     --diary-border-color: #DEDAD1;
 
     --page-gutter: 40px;
@@ -363,9 +363,21 @@ nav button.active,
 /* ========================================================================== 
    05. POST MEDIA AND COLLAGES
    ========================================================================== */
-.media-container {
+.post-media {
     width: 100%;
     margin-bottom: 15px;
+}
+
+/* Default layout: media items appear vertically in their authored order. */
+.post-media.media-layout-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.media-container {
+    min-width: 0;
+    width: 100%;
     overflow: hidden;
 }
 
@@ -388,6 +400,7 @@ nav button.active,
 
 .youtube-container {
     position: relative;
+    width: 100%;
     aspect-ratio: 16 / 9;
     background: var(--media-bg);
 }
@@ -400,47 +413,63 @@ nav button.active,
     border: 0;
 }
 
-.collage-grid-matrix {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+.media-item-caption {
     width: 100%;
-    margin-bottom: 12px;
+    margin-top: 9px;
+    font-size: 13px;
 }
 
-.collage-grid-matrix.collage-count-2,
-.collage-grid-matrix.collage-count-4 {
+.media-item-caption p:last-child {
+    margin-bottom: 0;
+}
+
+/* Grid layout: the same collection can contain images, local videos and embeds. */
+.post-media.media-layout-grid {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
 }
 
-.collage-grid-matrix.collage-count-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.post-media.media-layout-grid.collage-count-1 {
+    grid-template-columns: minmax(0, 1fr);
 }
 
-.collage-grid-matrix.collage-count-3 .collage-item:first-child {
+.post-media.media-layout-grid.collage-count-3 .media-container:first-child {
     grid-column: 1 / -1;
 }
 
-.collage-item {
+.post-media.media-layout-grid.collage-count-many {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.post-media.media-layout-grid .media-container {
     display: flex;
-    min-width: 0;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
     padding: 2px;
     border: 1px dotted var(--border-soft);
     border-radius: 4px;
     background: var(--media-bg);
 }
 
-.collage-item img,
-.collage-item video {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    margin: 0;
+.post-media.media-layout-grid .media-container > img {
+    padding: 0;
+    border: 0;
     object-fit: contain;
+}
+
+.post-media.media-layout-grid .media-container > video {
+    object-fit: contain;
+}
+
+.post-media.media-layout-grid .media-container > .youtube-container {
+    flex: 0 0 auto;
+}
+
+.post-media.media-layout-grid .media-item-caption {
+    padding: 0 6px 5px;
 }
 
 /* ========================================================================== 
